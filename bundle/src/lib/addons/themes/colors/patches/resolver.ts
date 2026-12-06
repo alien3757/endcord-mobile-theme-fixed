@@ -1,5 +1,5 @@
-import { _colorRef } from "@lib/addons/themes/colors/updater";
 import { colorsPref } from "@lib/addons/themes/colors/preferences";
+import { _colorRef } from "@lib/addons/themes/colors/updater";
 import { NativeThemeModule } from "@lib/api/native/modules";
 import { before, instead } from "@lib/api/patcher";
 import { findByProps } from "@metro";
