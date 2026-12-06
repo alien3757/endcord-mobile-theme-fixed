@@ -7,9 +7,9 @@
  * app. Discord's root component is wrapped once at startup; with no overlays it renders nothing extra.
  */
 
-import { instead } from "@lib/api/patcher";
 import { colorsPref } from "@lib/addons/themes/colors/preferences";
 import { _colorRef } from "@lib/addons/themes/colors/updater";
+import { instead } from "@lib/api/patcher";
 import { useObservable } from "@lib/api/storage";
 import { ErrorBoundary } from "@lib/ui/components";
 import { ReactNative } from "@metro/common";
