@@ -62,12 +62,13 @@ function ThemeWallpaper() {
     const background = _colorRef.current?.background;
     if (!background?.url || colorsPref.customBackground === "hidden") return null;
 
-    return <ImageBackground
-        pointerEvents="none"
-        source={{ uri: background.url }}
-        blurRadius={background.blur}
-        style={StyleSheet.absoluteFill}
-    />;
+    return <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+        <ImageBackground
+            source={{ uri: background.url }}
+            blurRadius={background.blur}
+            style={StyleSheet.absoluteFill}
+        />
+    </View>;
 }
 
 function OverlayHost() {
