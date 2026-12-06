@@ -1,4 +1,5 @@
 import { _colorRef } from "@lib/addons/themes/colors/updater";
+import { colorsPref } from "@lib/addons/themes/colors/preferences";
 import { NativeThemeModule } from "@lib/api/native/modules";
 import { before, instead } from "@lib/api/patcher";
 import { findByProps } from "@metro";
@@ -61,15 +62,24 @@ export default function patchDefinitionAndResolver() {
             // A theme for older Discord names this color differently
             semanticDef ??= legacySemanticColor(_colorRef.current, name, colorDef, _colorRef.origRaw);
 
+            const isBackgroundColor = name.startsWith("BG_") || name.startsWith("BACKGROUND_");
+            const backgroundOpacity = isBackgroundColor
+                && colorsPref.customBackground !== "hidden"
+                && _colorRef.current.background?.url
+                ? 1 - (_colorRef.current.background.opacity ?? 1)
+                : 1;
+
             if (semanticDef?.value) {
-                if (semanticDef.opacity === 1) return semanticDef.value;
-                return chroma(semanticDef.value).alpha(semanticDef.opacity).hex();
+                const alpha = semanticDef.opacity * backgroundOpacity;
+                if (alpha === 1) return semanticDef.value;
+                return chroma(semanticDef.value).alpha(alpha).hex();
             }
 
             const rawValue = _colorRef.current.raw[colorDef.raw] || legacyRawColor(_colorRef.current, colorDef.raw, _colorRef.origRaw);
             if (rawValue) {
-                // Set opacity if needed
-                return colorDef.opacity === 1 ? rawValue : chroma(rawValue).alpha(colorDef.opacity).hex();
+                // Set opacity if needed, letting the global theme wallpaper show through background surfaces.
+                const alpha = colorDef.opacity * backgroundOpacity;
+                return alpha === 1 ? rawValue : chroma(rawValue).alpha(alpha).hex();
             }
 
             // Fallback to default
