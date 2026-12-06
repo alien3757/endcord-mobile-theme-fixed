@@ -8,10 +8,13 @@
  */
 
 import { instead } from "@lib/api/patcher";
+import { colorsPref } from "@lib/addons/themes/colors/preferences";
+import { _colorRef } from "@lib/addons/themes/colors/updater";
+import { useObservable } from "@lib/api/storage";
 import { ErrorBoundary } from "@lib/ui/components";
 import { ReactNative } from "@metro/common";
 import { ComponentType, useEffect, useReducer, useState } from "react";
-import { GestureResponderEvent, StyleSheet, View } from "react-native";
+import { GestureResponderEvent, ImageBackground, StyleSheet, View } from "react-native";
 
 const overlays = new Map<string, ComponentType>();
 const overlayListeners = new Set<() => void>();
@@ -54,6 +57,19 @@ let nextHostId = 0;
  */
 const hosts: number[] = [];
 
+function ThemeWallpaper() {
+    useObservable([colorsPref]);
+    const background = _colorRef.current?.background;
+    if (!background?.url || colorsPref.customBackground === "hidden") return null;
+
+    return <ImageBackground
+        pointerEvents="none"
+        source={{ uri: background.url }}
+        blurRadius={background.blur}
+        style={StyleSheet.absoluteFill}
+    />;
+}
+
 function OverlayHost() {
     const [, update] = useReducer(n => n + 1, 0);
     const [id] = useState(() => nextHostId++);
@@ -81,6 +97,7 @@ function wrap(App: any, key: string) {
         onStartShouldSetResponderCapture={track}
         onMoveShouldSetResponderCapture={track}
     >
+        <ThemeWallpaper />
         <App {...props} />
         <OverlayHost />
     </View>;
