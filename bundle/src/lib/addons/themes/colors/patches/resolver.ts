@@ -72,14 +72,14 @@ export default function patchDefinitionAndResolver() {
             if (semanticDef?.value) {
                 const alpha = semanticDef.opacity * backgroundOpacity;
                 if (alpha === 1) return semanticDef.value;
-                return chroma(semanticDef.value).alpha(alpha).hex();
+                return chroma(semanticDef.value).alpha(alpha).css();
             }
 
             const rawValue = _colorRef.current.raw[colorDef.raw] || legacyRawColor(_colorRef.current, colorDef.raw, _colorRef.origRaw);
             if (rawValue) {
                 // Set opacity if needed, letting the global theme wallpaper show through background surfaces.
                 const alpha = colorDef.opacity * backgroundOpacity;
-                return alpha === 1 ? rawValue : chroma(rawValue).alpha(alpha).hex();
+                return alpha === 1 ? rawValue : chroma(rawValue).alpha(alpha).css();
             }
 
             // Fallback to default
